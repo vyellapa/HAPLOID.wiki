@@ -17,24 +17,24 @@ For each sample:
 | **Events** | LOH (including copy-neutral LOH), gains, losses and allelic imbalance, with coordinates |
 | **Plots and a PDF** | read depth, phased B-allele fraction and the fitted copy-number profile, one page per sample |
 
-It works with plasma, CSF and other cfDNA sources, and it runs ichorCNA for you, or uses ichorCNA results you already
-have.
+It works with plasma, CSF and other cfDNA sources. It computes read depth and a depth-only copy-number estimate itself,
+or uses depth results you already have.
 
 ## How it works
 
 At 1-2x coverage a heterozygous SNP is covered by one or two reads, too few to see allelic imbalance. HAPLOID imputes
-and phases each sample's germline genotypes against the 1000 Genomes reference panel (GLIMPSE2), then adds up the reads
+and phases each sample's germline genotypes against the 1000 Genomes reference panel, then adds up the reads
 of each parental haplotype across thousands of heterozygous sites. That haplotype-level B-allele fraction is fitted
 jointly with read depth to give the major and minor copy number of every segment. This includes events that depth
 alone cannot see (copy-neutral LOH) or cannot tell apart (a loss vs. a genome-doubled state).
 
 ```mermaid
 flowchart LR
-  A[BAM, hg38] --> B[ichorCNA<br/>depth, 500 kb]
+  A[BAM, hg38] --> B[read depth, 500 kb<br/>GC/mappability-corrected, HMM]
   A --> C[genotype likelihoods<br/>1000 Genomes SNPs]
-  C --> D[GLIMPSE2<br/>imputation + phasing]
+  C --> D[imputation + phasing<br/>1000 Genomes panel]
   D --> E[haplotype<br/>read counts]
-  B --> F[segmentation<br/>CBS / ASCAT]
+  B --> F[segmentation<br/>CBS / ASPCF]
   E --> F
   F --> G[joint fit<br/>TF, ploidy, allele-specific CN]
   G --> H[summary, events,<br/>plots, PDF]
@@ -44,9 +44,10 @@ flowchart LR
 
 | Page | What it covers |
 |---|---|
-| [Installation](Installation) | Docker, Apptainer/Singularity on HPC, building from source |
+| [Installation](Installation) | Docker, Singularity/Apptainer on HPC, building from source |
 | [Quick Start](Quick-Start) | your first run, step by step |
-| [Usage](Usage) | many samples, existing ichorCNA results, HPC/SLURM, options |
+| [Usage](Usage) | many samples, existing depth results, options |
+| [Singularity](Singularity) | pulling and running on HPC clusters, SLURM jobs |
 | [Healthy Controls](Healthy-Controls) | building your own panel of normals and bin mask (optional) |
 | [Output](Output) | every output file and column |
 | [Interpreting Results](Interpreting-Results) | detection, tumor fraction vs. ctDNA fraction, ploidy, QC flags |
@@ -62,17 +63,7 @@ flowchart LR
 ## Citation
 
 A manuscript is in preparation. Until then, please cite this repository (https://github.com/vyellapa/HAPLOID) and the
-tools HAPLOID builds on:
-
-- **GLIMPSE2**: Rubinacci S, et al. *Imputation of low-coverage sequencing data from 150,119 UK Biobank genomes.*
-  Nature Genetics 2023.
-- **ichorCNA**: Adalsteinsson VA, Ha G, Freeman SS, et al. *Scalable whole-exome sequencing of cell-free DNA reveals
-  high concordance with metastatic tumors.* Nature Communications 2017.
-- **ASCAT**: Van Loo P, et al. *Allele-specific copy number analysis of tumors.* PNAS 2010.
-- **DNAcopy (CBS)**: Olshen AB, et al. *Circular binary segmentation for the analysis of array-based DNA copy number
-  data.* Biostatistics 2004.
-- **1000 Genomes Project**: The 1000 Genomes Project Consortium. *A global reference for human genetic variation.*
-  Nature 2015.
+software and data listed under [Third-party software and data](#third-party-software-and-data).
 
 ## Contact
 
@@ -80,5 +71,20 @@ Questions, bugs and feature requests: [GitHub Issues](https://github.com/vyellap
 
 ## License
 
-HAPLOID is MIT-licensed. The container also includes ichorCNA and ASCAT (GPL-3; their sources are in `/opt/src` inside
-the image) and public reference data (1000 Genomes, GIAB, UCSC, ENCODE).
+HAPLOID is MIT-licensed.
+
+## Third-party software and data
+
+HAPLOID builds on the following; please cite them when you use it. The container includes them, with the sources of
+the GPL-3 components in `/opt/src` inside the image.
+
+| Used for | Software / data | Reference | License |
+|---|---|---|---|
+| depth bins, depth HMM, panel of normals | ichorCNA, HMMcopy | Adalsteinsson VA, Ha G, Freeman SS, et al. Nat Commun 2017 | GPL-3 |
+| imputation and phasing | GLIMPSE2 | Rubinacci S, et al. Nat Genet 2023 | MIT |
+| ASPCF segmentation | ASCAT | Van Loo P, et al. PNAS 2010 | GPL-3 |
+| CBS segmentation | DNAcopy | Olshen AB, et al. Biostatistics 2004 | GPL (>= 2) |
+| reads and variants | samtools, htslib, bcftools | Danecek P, et al. GigaScience 2021 | MIT (samtools, htslib), GPL (bcftools) |
+| panel liftover to hg38 | UCSC liftOver | Kent WJ, et al. Genome Res 2002 | UCSC license (genome.ucsc.edu/license) |
+| reference panel | 1000 Genomes Project phase 3 | 1000 Genomes Project Consortium, Nature 2015 | open |
+| region exclusions | GIAB genome stratifications; UCSC hg38 gap, centromere and alternate-locus tables; ENCODE blacklist v2 | Amemiya HM, et al. Sci Rep 2019 (blacklist) | public domain (GIAB), free use (UCSC), GPL-3 (blacklist) |

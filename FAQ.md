@@ -34,7 +34,7 @@ above).
 **A sample failed**: the console names the failed step. Details are in `results/logs/samples/<sample>.log`. Rerun the
 same command after fixing the cause; finished steps are skipped.
 
-**`ichorCNA failed`**: see `results/logs/<sample>.ichor.log`. The most common causes are very few reads or a BAM that is
+**`depth HMM failed`**: see `results/logs/<sample>.depth.log`. The most common causes are very few reads or a BAM that is
 not hg38.
 
 ## Runtime and resources
@@ -49,8 +49,8 @@ the run.
 
 ## Results
 
-**HAPLOID's tumor fraction differs from ichorCNA's.** Often expected. `TF` is a cell fraction, while ichorCNA's estimate
-is closer to `ctDNA_fraction`. Large differences usually come with a different ploidy; see
+**HAPLOID's tumor fraction differs from the depth-only estimate (`ichor_TF`).** Often expected. `TF` is a cell
+fraction, while the depth-only estimate is closer to `ctDNA_fraction`. Large differences usually come with a different ploidy; see
 [Interpreting Results](Interpreting-Results#3-ploidy).
 
 **TF is 1.00.** It is capped at 1.00: read it as about 0.95 or more. A constitutional (germline) copy-number change can
@@ -62,7 +62,7 @@ TF, or with `allele_qc = low`, absence of LOH is not a negative result.
 **Do I need healthy controls?** No. They can help ([Healthy Controls](Healthy-Controls)).
 
 **Is any patient data in the container?** No. The image contains public reference data only: hg38, 1000 Genomes, GIAB
-and UCSC region annotations, the ENCODE blacklist, and ichorCNA's public GC and mappability files. It contains no panel
+and UCSC region annotations, the ENCODE blacklist, and public hg38 GC-content and mappability tracks. It contains no panel
 of normals or masks built from samples.
 
 ## Still stuck?

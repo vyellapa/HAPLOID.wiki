@@ -5,6 +5,7 @@ results/
 ├── final/                 the results of this run
 │   ├── report.pdf
 │   ├── summary.tsv
+│   ├── segments.tsv
 │   ├── events.tsv
 │   └── plots/
 ├── controls/              only after the 'controls' command
@@ -14,12 +15,12 @@ results/
 
 ## `final/report.pdf`
 
-A summary table (detection, TF with its 95% interval, ploidy, ctDNA fraction, ichorCNA TF/ploidy and whether those
-results were supplied or computed, QC flags, and the list of events by chromosome), then one page per sample:
+A summary table (detection, TF with its 95% interval, ploidy, ctDNA fraction, the depth-only TF/ploidy and
+whether the depth results were supplied or computed, QC flags, and the list of events by chromosome), then one page per sample:
 
 | Panel | Shows |
 |---|---|
-| **depth** | 500 kb read-depth bins (grey), ichorCNA segments (red), HAPLOID's fitted depth (blue) |
+| **depth** | 500 kb read-depth bins (grey), depth HMM segments (red), HAPLOID's fitted depth (blue) |
 | **alleles** | phased B-allele fraction per bin (grey), segment imbalance (orange), fitted value (blue) |
 | **joint fit** | total copy number (black), minor-allele copy number (red); called events shaded: gain (orange), loss (blue), copy-neutral LOH (teal) |
 
@@ -54,24 +55,43 @@ One row per sample.
 | `n_loh`, `n_gain`, `n_loss`, `n_focal` | number of events of each type; focal = 1-5 Mb |
 | `loh_mb`, `cnloh_mb` | Mb of the genome in LOH, and in copy-neutral LOH |
 
-**ichorCNA**
+**Depth-only estimate**
 
 | Column | Meaning |
 |---|---|
-| `ichor_TF`, `ichor_ploidy` | ichorCNA's estimates, for comparison |
+| `ichor_TF`, `ichor_ploidy` | tumor fraction and ploidy from read depth alone (the depth HMM), for comparison |
 | `ichorCNA_source` | `supplied (folder)`, `computed`, or `computed with panel of normals (...)` |
 
 **QC**
 
 | Column | Meaning |
 |---|---|
-| `depth_source` | where the depth came from (ichorCNA) |
+| `depth_source` | how the depth bins were made (`ichorCNA`: GC- and mappability-corrected read counts from the depth HMM) |
 | `dup_rate` | duplicate read fraction |
 | `unique_reads_M` | unique reads, millions |
 | `baf_bins` | 500 kb bins with phased allele information |
 | `hap_reads_per_bin` | haplotype-informative reads per bin |
 | `allele_qc` | `ok`, or `low` when there are fewer than 2000 BAF bins |
 | `fit_flag` | `uniform_imbalance`: possible contamination (see [Interpreting Results](Interpreting-Results)) |
+
+## `final/segments.tsv`
+
+Every segment of the fit each sample is reported from (the same fit as `TF` and `ploidy`):
+
+| Column | Meaning |
+|---|---|
+| `sample`, `fit` | sample, and the fit the segments come from (`cbs_union`, `arms`, or a refit) |
+| `chrom`, `start`, `end`, `size_mb`, `bins` | location (hg38), size, and number of 500 kb depth bins |
+| `logR` | median read-depth log ratio of the segment's bins |
+| `baf_median` | median phased BAF of the segment's 500 kb bins, mirrored to the major allele (0.5-1; the grey dots in the plot's BAF panel). Phase switches inside a bin pull it towards 0.5, so it reads lower than `baf_hmm` in imbalanced segments |
+| `baf_hmm` | major-allele fraction estimated from the haplotype read counts at every heterozygous site, allowing for phase switches (the orange line) |
+| `baf_fit` | major-allele fraction predicted by the fitted copy numbers and tumor fraction (the blue line); far from `baf_hmm` means the fit explains this segment poorly |
+| `het_sites_per_mb` | heterozygous sites per Mb (drops in LOH) |
+| `major_cn`, `minor_cn`, `total_cn` | fitted allele-specific copy number of the tumor |
+| `subclonal_state` | for subclonal segments, the second state and its tumor-cell fraction (e.g. `2:0@0.5`) |
+| `call` | `LOH`, `gain`, `loss` or `imbalance` for passing calls; empty otherwise |
+| `focal` | 1-5 Mb segment |
+| `filter_reason` | why a candidate call did not pass |
 
 ## `final/events.tsv`
 
@@ -87,7 +107,7 @@ One row per event (merged adjacent segments with the same call):
 ## `final/plots/`
 
 - `cna_<sample>.png`: the report page.
-- `cna_compare_<sample>.png`: a larger figure that also shows the arm-level and ASCAT fits.
+- `cna_compare_<sample>.png`: a larger figure that also shows the depth HMM's profile and the arm-level and ASPCF fits.
 
 ## `work/` (selected)
 
@@ -96,7 +116,7 @@ One row per event (merged adjacent segments with the same call):
 | `work/cohort_summary.tsv`, `work/cohort_events.tsv` | the tables for **every** sample run in this output folder |
 | `work/joint_modes/<mode>/<sample>.joint_segments.tsv` | per segment: depth, phased imbalance, fitted state, evidence, call/filter |
 | `work/joint_modes/<mode>/<sample>.joint_summary.tsv` | per fit: TF, ploidy, alternative solutions |
-| `work/inputs/<sample>_500k/` | the BAM link and ichorCNA files used |
+| `work/inputs/<sample>_500k/` | the BAM link and depth results used |
 | `work/done/` | step markers (for resuming) |
 
 `work/` takes about 350 MB per sample and can be deleted once you have `final/`; deleting it means a rerun starts from

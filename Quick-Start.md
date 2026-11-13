@@ -1,6 +1,7 @@
 # Quick Start
 
 From one BAM to a PDF report in four steps. You need Docker and the image installed ([Installation](Installation)).
+On an HPC cluster with Singularity / Apptainer, follow **[Singularity](Singularity)** instead.
 
 ## 1. Check your BAM
 
@@ -44,8 +45,8 @@ What the parts mean:
 
 On Windows (PowerShell) use `-v ${PWD}/results:/out` and leave out `--user`.
 
-**Already have ichorCNA results?** Add `--ichor` with the folder that holds them (500 kb bins), and HAPLOID uses them
-instead of running ichorCNA:
+**Already have depth results** (`*correctedDepth.txt`, `*params.txt`, `*seg.txt` at 500 kb bins)? Add `--ichor` with
+the folder that holds them, and HAPLOID uses them instead of recomputing depth:
 
 ```bash
   vyellapa/haploid:full run --bam /data/S1.bam --ichor /data/S1_ichor
@@ -61,6 +62,7 @@ results/
 ├── final/
 │   ├── report.pdf      <- start here: a summary table, then one page per sample
 │   ├── summary.tsv     <- one row per sample: detection, tumor fraction, ploidy, ctDNA fraction, QC
+│   ├── segments.tsv    <- every segment: logR, BAF (bins, HMM, fit), major/minor/total copy number, call
 │   ├── events.tsv      <- one row per LOH / gain / loss / imbalance event
 │   └── plots/          <- the per-sample figures as PNG
 ├── work/               <- intermediate files (resumable)
@@ -69,7 +71,7 @@ results/
 
 Each sample's page in `report.pdf` shows:
 
-1. **read depth** (logR) across the genome, with ichorCNA's segments;
+1. **read depth** (logR) across the genome, with the depth HMM's segments;
 2. the **phased B-allele fraction**: a split away from 0.5 means the two parental copies are unequal;
 3. the **fitted copy-number profile**: total copy number (black), minor-allele copy number (red), and called events
    shaded (gain, loss, copy-neutral LOH).

@@ -15,7 +15,7 @@
 - `ctDNA_fraction` is the tumor share of the **DNA**: TF x ploidy / (TF x ploidy + 2(1 - TF)).
 
 A tumor with more copies of its genome contributes more DNA per cell, so ctDNA fraction is at least TF for ploidy above
-2. ichorCNA's "tumor fraction" is closer to the ctDNA fraction.
+2. The depth-only estimate (`ichor_TF`) is closer to the ctDNA fraction.
 
 **Interval.** `TF_lo` to `TF_hi` is a 95% bootstrap interval over segments: how much the estimate depends on which
 events drive it. `TF_uncertain` = True (interval wider than 0.2) usually means two readings fit about equally well,
@@ -33,9 +33,9 @@ one (1:1). HAPLOID reports:
 - `ambiguous` = True when a solution at another ploidy fits within 10 log-likelihood units;
 - `dLL_other_ploidy`: how much worse that alternative is.
 
-**ichorCNA check.** When HAPLOID's ploidy differs from ichorCNA's by more than 0.5, the sample is refitted with the
-ploidy held at ichorCNA's value. The refit is reported only if the data do not reject it (it fits at most 10
-log-likelihood units worse). `tf_basis` says which fit was used and why, e.g. `cbs_union, ichorCNA ploidy rejected
+**Ploidy check.** When HAPLOID's ploidy differs from the depth-only estimate (`ichor_ploidy`) by more than 0.5, the
+sample is refitted with the ploidy held at that value. The refit is reported only if the data do not reject it (it fits at most 10
+log-likelihood units worse). `tf_basis` says which fit was used and why, e.g. `cbs_union, depth-HMM ploidy rejected
 (dLL_constraint -320)`.
 
 If tissue ploidy, purity or a DNA index is known, fix it with a constrained refit ([Advanced](Advanced)).

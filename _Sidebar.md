@@ -6,6 +6,7 @@
 
 **Running**
 - [Usage](Usage)
+- [Singularity / HPC](Singularity)
 - [Healthy Controls](Healthy-Controls)
 - [Advanced](Advanced)
 

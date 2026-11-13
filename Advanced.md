@@ -12,7 +12,7 @@ docker run --rm --init --platform linux/amd64 --user "$(id -u):$(id -g)" \
 | `report` | rebuild `work/cohort_summary.tsv` / `cohort_events.tsv` for every sample in the folder |
 | `refit SAMPLE ...` | redo bins, segmentation and fits from the existing phasing (minutes, no re-phasing); e.g. to apply a control mask to finished samples, add `-e HAPLOID_CONTROLS=/out/controls` |
 | `constrain SAMPLE purity=... ploidy=...` | refit with known values (below) |
-| `resolve` | rerun the ichorCNA-ploidy check for all samples |
+| `resolve` | rerun the ploidy check against the depth-only estimate for all samples |
 | `bias` | cohort second pass (below) |
 | `plot SAMPLE ...` | redraw plots |
 | `exec COMMAND ...` | run any command inside the container, e.g. `exec bash` |
@@ -49,7 +49,7 @@ This complements a [healthy-control](Healthy-Controls) mask and is most useful f
 ## Running the scripts directly
 
 Outside the container, `scripts/run_bam.sh` takes the same options as `run`, and `scripts/run_cohort.sh` runs a folder
-of BAMs laid out as `$BAM_DIR/<sample>_500k/<sample>.bam` (with that sample's ichorCNA files next to it). See the
+of BAMs laid out as `$BAM_DIR/<sample>_500k/<sample>.bam` (with that sample's depth results next to it). See the
 [README](https://github.com/vyellapa/HAPLOID#readme) for the full list of scripts and settings.
 
 ## Building the images yourself

@@ -1,6 +1,6 @@
 # Usage
 
-All examples use Docker. For Apptainer, see [Running on an HPC cluster](#running-on-an-hpc-cluster-slurm). The pattern
+All examples use Docker. For Singularity / Apptainer, see [Singularity](Singularity). The pattern
 is always:
 
 ```bash
@@ -26,7 +26,7 @@ Paths after the image name are paths **inside** the container (`/data/...`, `/ou
 |---|---|
 | `--bam FILE` | a sample BAM; repeat for several samples |
 | `--sample NAME` | name for the preceding `--bam` (default: the file name without `.bam`) |
-| `--ichor DIR` | existing ichorCNA results for the preceding `--bam` |
+| `--ichor DIR` | existing depth results for the preceding `--bam` |
 | `--sheet FILE` | a sample sheet instead of `--bam` (below) |
 | `--controls DIR` | your own healthy-control folder ([Healthy Controls](Healthy-Controls)) |
 
@@ -41,7 +41,7 @@ Repeat `--bam`:
 ```
 
 Or use a **sample sheet**, a tab-separated file with a header line. `ichor` is optional; leave it empty for samples
-without ichorCNA results:
+without depth results:
 
 ```
 sample	bam	ichor
@@ -56,60 +56,28 @@ S2	/data/bams/S2.bam
 Samples run one after another. To run several at once, set `-e JOBS=3 -e CORES=4` (3 samples x 4 cores each); give
 each sample at least 3 cores.
 
-## Existing ichorCNA results
+## Existing depth results
 
-`--ichor DIR` points to a folder with that sample's ichorCNA output files:
+`--ichor DIR` points to a folder with that sample's depth results (from an earlier HAPLOID run, `work/inputs/<sample>_500k/`,
+or the same depth HMM run elsewhere):
 
 - `*correctedDepth.txt`, `*params.txt` and `*seg.txt` (with or without the `_Y` suffix);
 - the folder may hold several samples' files; they are matched by the sample name at the start of the file name;
-- **500 kb bins only**, because every later step is built on them. With other bin sizes, ichorCNA is run again at
+- **500 kb bins only**, because every later step is built on them. With other bin sizes, depth is recomputed at
   500 kb and the summary says so.
 
-The `ichorCNA_source` column in `summary.tsv` records for each sample whether ichorCNA results were supplied or computed.
+The `ichorCNA_source` column in `summary.tsv` records for each sample whether depth results were supplied or computed.
 
 ## Running on an HPC cluster (SLURM)
 
-Convert the image once ([Installation](Installation#apptainer--singularity-hpc)), then submit one job per sample, each
-with **its own results folder** (runs that share an output folder must not run at the same time). A template job
-script, `haploid.sbatch`:
-
-```bash
-#!/bin/bash
-#SBATCH --job-name=haploid
-#SBATCH --cpus-per-task=8
-#SBATCH --mem=32G
-#SBATCH --time=04:00:00
-#SBATCH --array=1-10                 # one task per line of bams.txt
-set -euo pipefail
-module load apptainer               # or singularity
-BAM=$(sed -n "${SLURM_ARRAY_TASK_ID}p" bams.txt)            # one BAM path per line
-S=$(basename "$BAM" .bam)
-OUT=/scratch/$USER/haploid_results/$S; mkdir -p "$OUT"
-apptainer run --env CORES=$SLURM_CPUS_PER_TASK \
-  --bind "$OUT":/out --bind "$(dirname "$BAM")":/data \
-  /path/to/haploid_full.sif run --bam "/data/$S.bam"
-```
-
-```bash
-ls /path/to/bams/*.bam > bams.txt
-sbatch --array=1-$(wc -l < bams.txt) haploid.sbatch
-```
-
-The memory and time limits are starting points; adjust them to your data. When all tasks are done, combine the
-per-sample tables:
-
-```bash
-cd /scratch/$USER/haploid_results
-f=(*/final/summary.tsv); { head -1 "${f[0]}"; for x in "${f[@]}"; do tail -n +2 "$x"; done; } > all_summary.tsv
-f=(*/final/events.tsv);  { head -1 "${f[0]}"; for x in "${f[@]}"; do tail -n +2 "$x"; done; } > all_events.tsv
-```
-
-Alternatively, run a whole sample sheet in one larger job (`--sheet`, `--env JOBS=4`), which writes one combined
-`final/` folder.
+See **[Singularity](Singularity)**: pulling the image, the run command, a SLURM array script (one sample per task, each
+with its own results folder; runs that share an output folder must not run at the same time) and how to combine the
+per-sample tables. Alternatively, run a whole sample sheet in one larger job (`--sheet`, `--env JOBS=4`), which writes
+one combined `final/` folder.
 
 ## Settings (environment variables)
 
-Pass them with `-e NAME=value` (Docker) or `--env NAME=value` (Apptainer).
+Pass them with `-e NAME=value` (Docker) or `--env NAME=value` (Singularity / Apptainer).
 
 | Variable | Default | Meaning |
 |---|---|---|
