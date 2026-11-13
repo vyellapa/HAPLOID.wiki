@@ -19,7 +19,7 @@ docker run --rm --init --platform linux/amd64 --user "$(id -u):$(id -g)" \
 
 ## Refitting with known purity or ploidy
 
-If tissue purity, a DNA index, or a chromosome known to be unchanged is available:
+To refit using predefined purity, ploidy or a chromosome at a diploid state:
 
 ```bash
 ... vyellapa/haploid:full constrain S1 purity=0.4-0.6 ploidy=2.2-2.7    # ranges, or single values
