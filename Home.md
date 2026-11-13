@@ -28,17 +28,9 @@ of each parental haplotype across thousands of heterozygous sites. That haplotyp
 jointly with read depth to give the major and minor copy number of every segment. This includes events that depth
 alone cannot see (copy-neutral LOH) or cannot tell apart (a loss vs. a genome-doubled state).
 
-```mermaid
-flowchart LR
-  A[BAM, hg38] --> B[read depth, 500 kb<br/>GC/mappability-corrected, HMM]
-  A --> C[genotype likelihoods<br/>1000 Genomes SNPs]
-  C --> D[imputation + phasing<br/>1000 Genomes panel]
-  D --> E[haplotype<br/>read counts]
-  B --> F[segmentation<br/>CBS / ASPCF]
-  E --> F
-  F --> G[joint fit<br/>TF, ploidy, allele-specific CN]
-  G --> H[summary, events,<br/>plots, PDF]
-```
+![HAPLOID overview](https://raw.githubusercontent.com/vyellapa/HAPLOID/main/docs/haploid-overview.png)
+
+**a** At 1-2x, each heterozygous SNP has only 0-2 reads. **b** Genotypes are imputed and phased against the 1000 Genomes panel, and reads are summed per haplotype in 500 kb bins. **c** Read depth and the haplotype B-allele fraction are segmented; copy-neutral LOH changes only the BAF. **d** Tumor fraction and ploidy are fitted jointly to both tracks, giving the major and minor copy number of every segment. **e** Per-sample results.
 
 ## Wiki pages
 
