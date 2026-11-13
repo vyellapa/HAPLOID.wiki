@@ -30,7 +30,7 @@ alone cannot see (copy-neutral LOH) or cannot tell apart (a loss vs. a genome-do
 
 ![HAPLOID overview](https://raw.githubusercontent.com/vyellapa/HAPLOID/main/docs/haploid-overview.png)
 
-**a** At 1-2x, each heterozygous SNP has only 0-2 reads. **b** Genotypes are imputed and phased against the 1000 Genomes panel, and reads are summed per haplotype in 500 kb bins. **c** Read depth and the haplotype B-allele fraction are segmented; copy-neutral LOH changes only the BAF. **d** Tumor fraction and ploidy are fitted jointly to both tracks, giving the major and minor copy number of every segment. **e** Per-sample results.
+**a** At 1-2x, each heterozygous SNP has only 0-2 reads. **b** Genotypes are imputed and phased against the 1000 Genomes panel, and reads are summed per haplotype in 500 kb bins. **c** Read depth and the haplotype B-allele fraction are segmented; copy-neutral LOH changes only the BAF. **d** Tumor fraction and ploidy are fitted jointly to both tracks, giving the major and minor copy number of every segment. **e** Per-sample results. Step-by-step flowchart: [Usage, How it works](Usage#how-it-works).
 
 ## Wiki pages
 

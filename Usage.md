@@ -11,6 +11,24 @@ docker run --rm --init --platform linux/amd64 --user "$(id -u):$(id -g)" \
 
 Paths after the image name are paths **inside** the container (`/data/...`, `/out/...`).
 
+## How it works
+
+```mermaid
+flowchart LR
+  A[BAM, hg38<br/>~1-2x cfDNA] --> B[read depth, 500 kb bins<br/>GC/mappability-corrected, HMM]
+  A --> C[genotype likelihoods<br/>1000 Genomes SNPs]
+  C --> D[imputation + phasing<br/>1000 Genomes panel]
+  D --> E[reads per haplotype<br/>per 500 kb bin]
+  B --> F[segmentation<br/>CBS / ASPCF]
+  E --> F
+  F --> G[joint fit<br/>tumor fraction, ploidy,<br/>allele-specific copy number]
+  G --> H[ploidy check<br/>against the depth-only estimate]
+  H --> I[summary, segments, events,<br/>plots, PDF report]
+```
+
+Each step's output is kept under `work/`, so an interrupted run continues where it stopped. The figure on
+[Home](Home) shows the same steps with example data.
+
 ## Commands
 
 | Command | What it does |
