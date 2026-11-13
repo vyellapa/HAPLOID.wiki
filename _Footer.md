@@ -1,0 +1,1 @@
+[Home](Home) · [Installation](Installation) · [Quick Start](Quick-Start) · [Usage](Usage) · [Healthy Controls](Healthy-Controls) · [Output](Output) · [Interpreting Results](Interpreting-Results) · [Advanced](Advanced) · [FAQ](FAQ) · [Code](https://github.com/vyellapa/HAPLOID)

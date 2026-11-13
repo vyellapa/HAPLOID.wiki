@@ -1,1 +1,84 @@
-Welcome to the HAPLOID wiki!
+# HAPLOID
+
+**HAPlotype-aware LOH and Imbalance Detection in cfDNA**: loss of heterozygosity (LOH), allele-specific copy number
+and tumor fraction from tumor-only, low-pass whole-genome sequencing (~1-2x) of cell-free DNA. No matched normal needed.
+
+> **New here?** Go to **[Quick Start](Quick-Start)**: with Docker installed, one command takes an indexed hg38 BAM to a
+> PDF report.
+
+## What HAPLOID gives you
+
+For each sample:
+
+| | |
+|---|---|
+| **Tumor detection** | is tumor DNA present (a log-likelihood score against an all-normal genome) |
+| **Tumor fraction and ploidy** | with a 95% interval, plus the ctDNA fraction (the tumor share of the cfDNA) |
+| **Events** | LOH (including copy-neutral LOH), gains, losses and allelic imbalance, with coordinates |
+| **Plots and a PDF** | read depth, phased B-allele fraction and the fitted copy-number profile, one page per sample |
+
+It works with plasma, CSF and other cfDNA sources, and it runs ichorCNA for you, or uses ichorCNA results you already
+have.
+
+## How it works
+
+At 1-2x coverage a heterozygous SNP is covered by one or two reads, too few to see allelic imbalance. HAPLOID imputes
+and phases each sample's germline genotypes against the 1000 Genomes reference panel (GLIMPSE2), then adds up the reads
+of each parental haplotype across thousands of heterozygous sites. That haplotype-level B-allele fraction is fitted
+jointly with read depth to give the major and minor copy number of every segment. This includes events that depth
+alone cannot see (copy-neutral LOH) or cannot tell apart (a loss vs. a genome-doubled state).
+
+```mermaid
+flowchart LR
+  A[BAM, hg38] --> B[ichorCNA<br/>depth, 500 kb]
+  A --> C[genotype likelihoods<br/>1000 Genomes SNPs]
+  C --> D[GLIMPSE2<br/>imputation + phasing]
+  D --> E[haplotype<br/>read counts]
+  B --> F[segmentation<br/>CBS / ASCAT]
+  E --> F
+  F --> G[joint fit<br/>TF, ploidy, allele-specific CN]
+  G --> H[summary, events,<br/>plots, PDF]
+```
+
+## Wiki pages
+
+| Page | What it covers |
+|---|---|
+| [Installation](Installation) | Docker, Apptainer/Singularity on HPC, building from source |
+| [Quick Start](Quick-Start) | your first run, step by step |
+| [Usage](Usage) | many samples, existing ichorCNA results, HPC/SLURM, options |
+| [Healthy Controls](Healthy-Controls) | building your own panel of normals and bin mask (optional) |
+| [Output](Output) | every output file and column |
+| [Interpreting Results](Interpreting-Results) | detection, tumor fraction vs. ctDNA fraction, ploidy, QC flags |
+| [Advanced](Advanced) | cohort second pass, refitting with known purity/ploidy, settings |
+| [FAQ](FAQ) | common questions and error messages |
+
+## Requirements at a glance
+
+- Input: an **indexed BAM aligned to hg38** with `chr`-prefixed names (`chr1`, `chr2`, ...). Low-pass WGS, ~1-2x.
+- Docker (Linux, macOS or Windows) or Apptainer/Singularity (HPC). The image is `linux/amd64`, ~15 GB.
+- About 350 MB of working space per sample.
+
+## Citation
+
+A manuscript is in preparation. Until then, please cite this repository (https://github.com/vyellapa/HAPLOID) and the
+tools HAPLOID builds on:
+
+- **GLIMPSE2**: Rubinacci S, et al. *Imputation of low-coverage sequencing data from 150,119 UK Biobank genomes.*
+  Nature Genetics 2023.
+- **ichorCNA**: Adalsteinsson VA, Ha G, Freeman SS, et al. *Scalable whole-exome sequencing of cell-free DNA reveals
+  high concordance with metastatic tumors.* Nature Communications 2017.
+- **ASCAT**: Van Loo P, et al. *Allele-specific copy number analysis of tumors.* PNAS 2010.
+- **DNAcopy (CBS)**: Olshen AB, et al. *Circular binary segmentation for the analysis of array-based DNA copy number
+  data.* Biostatistics 2004.
+- **1000 Genomes Project**: The 1000 Genomes Project Consortium. *A global reference for human genetic variation.*
+  Nature 2015.
+
+## Contact
+
+Questions, bugs and feature requests: [GitHub Issues](https://github.com/vyellapa/HAPLOID/issues).
+
+## License
+
+HAPLOID is MIT-licensed. The container also includes ichorCNA and ASCAT (GPL-3; their sources are in `/opt/src` inside
+the image) and public reference data (1000 Genomes, GIAB, UCSC, ENCODE).
