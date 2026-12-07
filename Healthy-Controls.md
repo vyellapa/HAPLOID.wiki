@@ -90,8 +90,3 @@ Mixed panels are fine.
 
 `controls.tsv` lists each control's chrY read fraction and inferred sex (male when at least 0.1% of reads are on chrY,
 the same rule the depth HMM uses), and the command prints the male/female count.
-
-## Sharing
-
-The panel and mask are aggregate statistics of your controls, but treat them like the controls themselves: check your
-data-use agreements before sharing them outside your group.
